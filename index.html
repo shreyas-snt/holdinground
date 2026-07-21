@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Holding Ground</title>
+<style>
+  :root{
+    --bg:#141019; --panel:#1f1a28; --panel2:#2a2336;
+    --ink:#f3ecdd; --dim:#b8aa95; --saffron:#4da3ff; --green:#2e8b57;
+    --chakra:#7ab8ff; --flame:#8fc1ff; --line:#3a3148;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,'Noto Serif',serif; min-height:100%}
+  #app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 16px 32px}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+  .brand{font-size:18px;letter-spacing:.5px}
+  .brand small{display:block;color:var(--dim);font-size:11px;letter-spacing:1px}
+  .langbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .tri{height:4px;border-radius:2px;background:linear-gradient(90deg,#ff9933 33%,#f3ecdd 33% 66%,var(--green) 66%);opacity:.85;margin-bottom:8px}
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.on{display:flex}
+  h1{font-size:30px;margin:18px 0 4px;font-weight:normal}
+  .tagline{color:var(--dim);font-size:15px;line-height:1.55;margin:6px 0 22px}
+  .bigbtn{display:block;width:100%;padding:16px;margin:8px 0;border-radius:14px;border:none;
+    font-size:17px;cursor:pointer;font-family:inherit;line-height:1.3}
+  .primary{background:linear-gradient(135deg,#4da3ff,#1f66c9);color:#071224;font-weight:bold}
+  .secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+  .ghost{background:none;color:var(--dim);border:none;font-size:14px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:10px}
+  /* march */
+  .pathwrap{margin:10px 0 4px}
+  .pathbar{height:10px;background:var(--panel2);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+  .pathfill{height:100%;width:0%;border-radius:5px;transition:width .8s ease;
+    background:linear-gradient(90deg,#ff9933,#f3ecdd,var(--green))}
+  .pathlabels{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:5px;letter-spacing:.5px}
+  .meta{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px;margin:10px 0 2px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:12px 0;line-height:1.65;font-size:16px}
+  .card.hist{background:#241f1a;border-color:#4a3d28;font-style:italic}
+  .place{color:var(--saffron);font-size:12.5px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+  .story{white-space:pre-line}
+  .question{margin-top:16px;padding:14px 16px;border-left:3px solid var(--chakra);
+    background:rgba(122,184,255,.07);border-radius:0 10px 10px 0;font-size:16.5px;line-height:1.55}
+  .ritual{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+  .ritual h4{margin:0 0 10px;font-size:13px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;font-weight:normal}
+  .breathC{width:90px;height:90px;margin:14px auto;border-radius:50%;
+    background:radial-gradient(circle,rgba(122,184,255,.35),rgba(122,184,255,.06));
+    border:1px solid var(--chakra);animation:breathe 8s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(.72)}50%{transform:scale(1.15)}}
+  .breathTxt{text-align:center;color:var(--dim);font-size:14px}
+  .diya{width:70px;height:70px;margin:10px auto;cursor:pointer;text-align:center;font-size:44px;
+    filter:grayscale(1) opacity(.45);transition:all .6s}
+  .diya.lit{filter:none;text-shadow:0 0 22px #ffb347,0 0 40px rgba(255,179,71,.5);animation:flick 2.2s infinite}
+  @keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.06) rotate(1deg)}}
+  input[type=text],textarea{width:100%;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;color:var(--ink);padding:12px;font-size:15px;font-family:inherit;margin:6px 0}
+  textarea{resize:none}
+  .smallbtn{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;
+    padding:11px 18px;font-size:15px;cursor:pointer;font-family:inherit;margin:4px 0}
+  .smallbtn.done{border-color:var(--green);color:#9fd6b5}
+  .counter{color:var(--flame);font-size:14px;text-align:center;margin-top:8px}
+  .song{font-size:18px;text-align:center;line-height:1.8;color:var(--flame);margin:8px 0}
+  .scrollbox{max-height:210px;overflow-y:auto;margin-top:12px;padding-right:4px}
+  .scrollline{padding:9px 12px;border-left:2px solid var(--saffron);margin:8px 0;
+    background:rgba(77,163,255,.07);border-radius:0 8px 8px 0;font-size:14.5px;font-style:italic;line-height:1.5}
+  footer{color:var(--dim);font-size:11.5px;text-align:center;line-height:1.6;margin-top:auto;padding-top:26px}
+  /* shanti */
+  .note{background:rgba(46,139,87,.12);border:1px solid rgba(46,139,87,.5);border-radius:12px;
+    padding:13px 15px;font-size:13.5px;line-height:1.6;color:#bfe3cd;margin:10px 0}
+  label{display:block;font-size:13px;color:var(--dim);margin-top:12px;letter-spacing:.5px}
+  .cardPrev{border-radius:18px;padding:26px 22px;margin:16px 0;line-height:1.6;
+    background:linear-gradient(150deg,#2a1c0e,#3a2410 45%,#1d2a1a);border:1px solid #6b4a1e}
+  .cardPrev .nm{font-size:23px;color:var(--flame)}
+  .cardPrev .why{font-size:16px;font-style:italic;margin:12px 0}
+  .cardPrev .pl{font-size:13px;color:var(--dim);border-top:1px dashed #6b4a1e;padding-top:12px;margin-top:12px}
+  .fin{font-size:20px;text-align:center;line-height:1.7;margin:26px 0;color:var(--flame)}
+  .silenceN{font-size:42px;text-align:center;color:var(--chakra);margin:8px 0}
+  /* rights & kit */
+  details.rt{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:9px 0}
+  details.rt summary{padding:14px 16px;cursor:pointer;font-size:15.5px;list-style:none}
+  details.rt summary::-webkit-details-marker{display:none}
+  details.rt .bd{padding:2px 16px 15px;font-size:14.5px;line-height:1.7;white-space:pre-line;color:var(--ink)}
+  details.rt[open] summary{color:var(--saffron)}
+  .telrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tel{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:9px 14px;
+    color:var(--flame);text-decoration:none;font-size:13.5px}
+  select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    color:var(--ink);padding:12px;font-size:15px;font-family:inherit;margin:6px 0}
+  .siren{border-color:#8b3a3a !important;color:#ff9d9d !important;display:block;width:100%;margin-top:12px}
+  .siren.blare{background:#5c1f1f !important}
+  .sosb{display:block;width:100%;margin-top:8px}
+  .markline{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:9px 12px;border-left:2px solid var(--green);margin:8px 0;
+    background:rgba(46,139,87,.08);border-radius:0 8px 8px 0;font-size:14.5px}
+  .markline button{background:none;border:none;color:var(--dim);font-size:15px;cursor:pointer;padding:2px 6px}
+  /* convenience */
+  body.big #app{zoom:1.18}
+  .bluenote{background:rgba(122,184,255,.08);border-color:rgba(122,184,255,.4);color:#b9d4f2}
+  body.sun{--bg:#f4eee1;--panel:#fdfaf2;--panel2:#ece3cf;--ink:#211a10;--dim:#6d5f4a;--line:#d6c9ae;--chakra:#1d5fa8;--flame:#1d5fa8;--saffron:#1d5fa8}
+  body.sun .card.hist{background:#f1e7d0;border-color:#cdb98d}
+  body.sun .question{background:rgba(29,95,168,.07)}
+  body.sun .scrollline,body.sun .markline{background:rgba(29,95,168,.07)}
+  body.sun .bluenote{background:rgba(29,95,168,.06);border-color:rgba(29,95,168,.4);color:#1d4f88}
+  body.sun .note{color:#215e3c}
+  #walkBtn{position:sticky;bottom:12px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  #throb{position:fixed;inset:0;display:none;z-index:99;background:#fff;cursor:pointer}
+  #throb.on{display:block;animation:throbA .5s ease-in-out infinite alternate}
+  @keyframes throbA{from{opacity:.1}to{opacity:.95}}
+  .speak{margin-top:14px;display:inline-block}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand" id="brandTitle">Holding Ground<small id="brandSub">WE HOLD THIS GROUND TOGETHER</small></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button class="langbtn" id="sunBtn" onclick="toggleSun()" title="Day / Night">☀️</button>
+      <button class="langbtn" id="bigBtn" onclick="toggleBig()" title="Text size">A+</button>
+      <button class="langbtn" id="langBtn" onclick="toggleLang()">हिंदी</button>
+    </div>
+  </header>
+  <div class="tri"></div>
+
+  <div class="note" id="nojs" style="background: rgba(139, 58, 58, 0.18); border-color: rgb(139, 58, 58); color: rgb(255, 184, 184); display: none;">
+    ⚠️ This is only a file preview — buttons will not work here.<br>
+    iPhone: save to Files, then open the file with Chrome or the free "Documents" app.<br>
+    Android: long-press the file → Open with → Chrome.<br>
+    यह केवल प्रीव्यू है — बटन यहाँ काम नहीं करेंगे। iPhone: फ़ाइल Chrome या "Documents" ऐप में खोलें। Android: Open with → Chrome.
+  </div>
+
+  <!-- HOME -->
+  <section class="screen on" id="scr-home">
+    <h1 id="h-title">The March</h1>
+    <p class="tagline" id="h-tag">A story-walk from Jantar Mantar to Parliament. A game with no defeat, no score, no enemy — only a road, some stories, and the oldest truth of this land: when people walk together, something always changes.</p>
+    <button class="bigbtn primary" id="h-begin" onclick="startMarch()">Holding Ground →</button>
+    <button class="bigbtn secondary" id="h-purpose" onclick="show('purpose')">🕊 Purpose of the Protest</button>
+    <button class="bigbtn secondary" id="h-shanti" onclick="show('shanti')">My Shanti Card</button>
+    <button class="bigbtn secondary" id="h-rights" onclick="show('rights')">⚖️ Know Your Rights</button>
+    <button class="bigbtn secondary" id="h-kit" onclick="show('kit')">🎒 March Kit — food · water · safety</button>
+    <button class="bigbtn secondary" id="h-share" onclick="shareApp()">📤 Share on WhatsApp</button>
+    <p class="tagline" id="h-sharetip" style="font-size:12.5px;margin:2px 0 10px">This app travels best as a WhatsApp document. Tap Share → choose WhatsApp → send. The receiver just taps the file, then opens it with Chrome (Android) or the Documents app (iPhone).</p>
+    <div class="note" id="share-note" style="display:none"></div>
+    <p class="tagline" id="h-note" style="font-size:13px">Non-violent by design. Works fully offline — no internet, no login, no server. Nothing you type ever leaves this phone.</p>
+    <footer id="h-foot">Inspired by the road every generation has walked.<br>इंक़लाब ज़िंदाबाद — long live change.</footer>
+  </section>
+
+  <!-- HOLDING GROUND (was: the march game) -->
+  <section class="screen" id="scr-march">
+    <h1>Holding Ground</h1>
+    <p class="tagline">A march ends when it reaches a place. We have reached it. Now we stay — with patience, with the flag, with the Constitution, and with care for the person standing beside us.</p>
+
+    <div class="card hist">
+      <div class="place">REMEMBER · इतिहास — they held ground before us</div>
+      <div class="story" style="white-space:pre-line"><b style="font-size:22px">1930 — Dandi &amp; Dharasana.</b>
+Marchers walked 385 km to the sea knowing what waited at the end. At Dharasana, row after row stepped forward, took the blows, and did not raise a hand. Their restraint moved the whole watching world — and no power has ever found an answer to that.
+<i>Lesson: calm, held long enough, speaks louder than anything.</i>
+
+<b style="font-size:22px">1974 — The JP Movement.</b>
+Students in Bihar began with questions about examinations and corruption — questions much like ours. They were doubted and dismissed. Within three years their questions had changed the country's politics, through the ballot box.
+<i>Lesson: a student's question can outlast any chair.</i>
+
+<b style="font-size:22px">2019 — Shaheen Bagh.</b>
+Grandmothers sat on a Delhi road through the coldest winter in decades — reading the Preamble aloud, singing, serving tea. For 101 days, every provocation was answered with the flag and with patience.
+<i>Lesson: the calm cannot be defeated on camera.</i>
+
+<b style="font-size:22px">2020–21 — The farmers at Delhi's borders.</b>
+Tear-gassed and water-cannoned in November, they responded by building kitchens, libraries and medical tents — and stayed a full year, through winter, heat and a pandemic, until the three laws were repealed.
+<i>Lesson: whoever organises water, food and shade holds ground the longest.</i>
+
+<b style="font-size:22px">2025 — Leh, 24 September.</b>
+Four of our own lost their lives while asking for their constitutional rights. The movement's answer was not revenge — it was record-keeping, legal petitions, and even greater discipline. That is why it still grows, and why its gentlest voice now fasts among us.
+<i>Lesson: we write everything down, so that no sacrifice is ever mislaid.</i></div>
+    </div>
+
+    <div class="note bluenote">Everything below has one spirit: protection, patience, and honest records. Nothing here is against any person — it is for the safety of everyone on this ground, in uniform and out of it.</div>
+
+    <details class="rt"><summary>📓 Why we document everything</summary><div class="bd">Every inquiry, every court case, and every history book about these days will be built from what ordinary people record now. If it is not documented, it cannot be set right later.
+
+• Say the date, time and place aloud at the start of every video; pan to a landmark.
+• Film continuously during any incident — an unbroken clip carries far more weight.
+• Back up at once: send footage to someone outside the site the moment you have signal.
+• Within the hour, write down who / what / when / where, and two witnesses' names and numbers.
+• Photograph injuries next to a common object for scale; keep every medical slip.
+• Avoid posting fellow protesters' faces — crop or blur first. Protect people; record events.
+• Never exaggerate and never share what you haven't verified. One false clip weakens a hundred true ones. Our credibility is our strength.</div></details>
+
+    <details class="rt"><summary>💨 If tear gas is used — before, during, after</summary><div class="bd"><b>Before:</b> carry sealed water (drinking + rinsing), a cotton scarf or gamchha, and swimming goggles or snug spectacles. Skip contact lenses — particles trap under them. Avoid oily creams and oil-based sunscreen; use water-based.
+
+<b>During:</b> walk, don't run — crowds are hurt more by panic than by gas. Move upwind and to higher, open ground; gas settles in low, closed places. Breathe slowly through a damp cloth. Never pick up a hot canister, and never throw anything — it endangers everyone near you. Help the elderly and children first; a calm voice saying "walk slowly" steadies a whole crowd.
+
+<b>After:</b> do not rub eyes or face. Blink fast — tears flush naturally. Rinse eyes with clean water or saline from the inner corner outward. Rinse mouth and spit. When safe, shower with COOL water and soap (hot water worsens burning); seal the clothes in a bag until washed separately. Plain water is the safest remedy — avoid toothpaste, lime or other pastes near the eyes. Anyone with asthma, chest pain, or breathing trouble that doesn't ease in fresh air needs a doctor now — call 102 / 108.</div></details>
+
+    <details class="rt"><summary>☀️ Heat &amp; humidity — the July protocol</summary><div class="bd">• Sip constantly: a few sips every 15–20 minutes beats a bottle once an hour. Alternate water with ORS or salted nimbu-paani — sweat takes salt with it.
+• Cover your head with white or light cotton; wet it when you can. Loose cotton clothes, light colours.
+• Rotate into shade every 30–40 minutes. Holding ground means being present and healthy at 6 pm — and again tomorrow — not standing on hot tarmac at 2 pm.
+• Buddy-check hourly: "Drinking water? When did you last urinate?" Dark or no urine = dehydration.
+
+<b>Heat exhaustion</b> (heavy sweating, dizziness, cramps, nausea): shade, lie down, loosen clothes, sip ORS, wet the skin and fan. Recover fully before returning.
+<b>Heatstroke — EMERGENCY</b> (hot skin that may be dry, confusion, slurred speech, fainting): call 102 / 108 immediately. While waiting: shade, wet cloths on neck, armpits and groin, fan continuously. Never give fluids to someone confused or unconscious.</div></details>
+
+    <details class="rt"><summary>🪪 If an officer's name plate is not visible</summary><div class="bd">Identification is done through calm record-keeping — never through argument or confrontation.
+
+• Film from a safe distance without obstructing anyone. Recording uniformed police on public duty in a public place is lawful.
+• You may ask once, politely, on camera: "Sir, aapka naam aur buckle number?" Standing orders require name badges on duty. If there is no answer, your polite question is itself now on record — leave it there and step back.
+• The uniform still identifies him: rank insignia on the shoulders, unit and battalion markings, lanyard colour, numbers on helmets, lathis and shields, and the registration plates of nearby police vehicles. Note them all.
+• Note the names of officers nearby who ARE wearing plates — they anchor the time, place and unit.
+• Several phones filming from several angles, each saying the time aloud, make identification certain later.
+• Hand everything to the movement's legal volunteers. The right places for this record are the DCP's office, the Vigilance branch, the NHRC and the courts — not an argument on the road.
+• Whatever has happened, never resist, grab or surround an officer. Both our safety and our case depend on it.
+
+For detention rights, see ⚖️ Know Your Rights — and memorise two phone numbers today.</div></details>
+
+    <details class="rt"><summary>🛡 If outsiders try to create trouble</summary><div class="bd">Sometimes people who are not part of this movement push, provoke, or try to start violence — often near women and children. What keeps everyone safe is calm formation and honest cameras, never a fight.
+
+<b>Prevent:</b>
+• Nobody stands alone — move in groups of 4–6 with an agreed call ("Sangathan!") that means "gather here".
+• Children, the elderly, and anyone who wishes stay in the inner rings of a gathering, never at the edges.
+• Volunteer marshals — one colour of armband or dupatta — watch the edges of the crowd, not the stage.
+• Strangers urging stone-throwing or side lanes are not friends of this movement. Say it calmly and loudly: "Hum inhe nahin jaante. Koi inke saath mat jao."
+• Agree on fallback points in advance — a shop, temple, gurudwara, masjid, or home whose owner has consented — where women and children move first if anything starts.
+
+<b>If it begins:</b>
+• Circle, don't charge. Volunteers link arms in a standing wall, backs to those being protected, faces calm.
+• Everyone else raises a phone and films, announcing it: "Camera on hai. Sab record ho raha hai."
+• Marshals keep one route open and move the targeted people to the fallback point.
+• Never chase anyone, and never lay hands on anyone — if someone is caught, hand them to senior police on camera, with witnesses, at once. Our safety lies in never becoming the aggressor.
+• Afterwards: gather every clip with times and places, photograph injuries, keep medical records, and file complaints the same day through the legal team.</div></details>
+
+    <div class="card">
+      <div class="place">🪷 The Code of the Ground</div>
+      <div class="story" style="white-space:pre-line">1. We never raise a hand. Not first, not second, not ever.
+2. Holding ground is a relay, not a sprint — rest, hydrate, hand over, return.
+3. We record everything, and exaggerate nothing.
+4. We protect our own first — the child, the elder, the stranger who came alone.
+5. We carry the flag and the Constitution. This ground is ours by right, and we answer only to the needs of the nation.
+6. We stay longer than the trouble lasts. Patience is how this land has always won.</div>
+    </div>
+
+    <button class="ghost" id="homeBtn" onclick="goBack()">← back</button>
+  </section>
+
+  <!-- SHANTI CARD -->
+  <section class="screen" id="scr-shanti">
+    <h1 id="s-title">Shanti Card</h1>
+    <p class="tagline" id="s-tag">Two cards. One to show the world, one that never leaves your phone.</p>
+    <label id="s-l-name">Your name (or a chosen name — you decide what the world sees):</label>
+    <input type="text" id="f-name" maxlength="40">
+    <label id="s-l-why">I walk because…</label>
+    <textarea id="f-why" rows="2" maxlength="140"></textarea>
+    <div class="cardPrev" id="cardPrev" style="display:none">
+      <div class="nm" id="cp-name"></div>
+      <div class="why" id="cp-why"></div>
+      <div class="pl" id="cp-pledge"></div>
+    </div>
+    <button class="bigbtn secondary" id="s-preview" onclick="previewCard()">Preview my card</button>
+    <button class="bigbtn primary" id="s-dl" onclick="downloadCard()">Download card as image (share if YOU choose)</button>
+    <div class="note" id="s-privnote">🔒 PRIVATE SAFETY CARD — saved only on this phone. This app has no server and no internet: nothing below is ever uploaded or shared. Show it to a medic or a friend only if you need to. Never post personal details publicly at a protest — not even to prove a point.</div>
+    <label id="s-l-em">Emergency contact (name &amp; number):</label>
+    <input type="text" id="f-em" maxlength="80">
+    <label id="s-l-blood">Blood group:</label>
+    <input type="text" id="f-blood" maxlength="10">
+    <label id="s-l-help">Lawyer / legal-aid helpline:</label>
+    <input type="text" id="f-help" maxlength="80">
+    <button class="bigbtn secondary" id="s-save" onclick="saveSafety()">Save on this phone only</button>
+    <button class="ghost" id="s-back" onclick="goBack()">← back</button>
+  </section>
+  <div id="throb" onclick="siren(document.getElementById('sirenBtn'))"></div>
+
+  <!-- RIGHTS -->
+  <section class="screen" id="scr-rights">
+    <h1 id="r-title">Your Rights on the Road</h1>
+    <div class="note bluenote" id="r-disc">General legal information for India, not legal advice — laws and local orders change, and every situation differs. Confirm with a lawyer or the free legal-aid helpline 15100. New criminal-law (BNSS) sections are given, with old ones in brackets where useful.</div>
+    <div id="r-list"><details class="rt"><summary>✊ Your right to be here</summary><div class="bd">Article 19(1)(a) of the Constitution protects your freedom of speech; Article 19(1)(b) protects your right to assemble peacefully, without arms. A peaceful, unarmed protester is exercising a fundamental right — not committing a crime.
+
+Note: prohibitory orders (BNSS S.163, the old 'Section 144') are often in force around Parliament. Marching past the permitted point can mean detention even if you are peaceful. Know exactly where the permission ends before you set out.</div></details><details class="rt"><summary>🛑 If police stop you</summary><div class="bd">Stay calm. Don't run, don't push. Ask clearly: 'Am I being detained, or am I free to go?' Give your name and address if asked — beyond that, you may politely remain silent. Officers should wear visible name plates; calmly note names, ranks and vehicle numbers. Never sign any paper you haven't read — and never a blank one.</div></details><details class="rt"><summary>⚖️ If you are detained or arrested</summary><div class="bd">• You must be told the grounds of arrest (Article 22, BNSS S.47).
+• You have the right to inform a relative or friend (BNSS S.48).
+• You have the right to a lawyer — and to FREE legal aid (call 15100, NALSA).
+• You must be produced before a magistrate within 24 hours (Article 22(2)).
+• You can ask for a medical examination, and for the arrest memo — a witness must sign it.
+• Say it once, politely, then keep repeating: 'I want my lawyer.'</div></details><details class="rt"><summary>🚺 Extra protections for women</summary><div class="bd">• A woman cannot be arrested after sunset and before sunrise, except in exceptional circumstances with a magistrate's prior written permission (BNSS S.43(5)).
+• Only a woman officer may search or touch a woman.
+• A woman cannot be summoned to a police station for questioning — she may be questioned at her residence (BNSS S.179).
+• Helplines: 181 and 1091.</div></details><details class="rt"><summary>📱 Your phone &amp; camera</summary><div class="bd">Filming police in a public place is not an offence. If your phone is to be seized, ask for a seizure memo — do not hand it over or unlock it under casual pressure. Keep a strong lock. Before leaving home: back up, and log out of anything you don't need to carry.</div></details><details class="rt"><summary>🧒 If someone is under 18</summary><div class="bd">Minors must be handled under the Juvenile Justice Act — not kept with adult detainees, and parents/guardians must be informed. If you see a minor detained, note the time, place and officer, and inform a lawyer or the legal-aid helpline 15100.</div></details><details class="rt"><summary>🎒 Golden rules before you march</summary><div class="bd">• Memorise two phone numbers; ink one helpline on your forearm.
+• Buddy system — no one walks alone; fix a meeting point in case you get separated.
+• Carry: a copy of your ID, water, essential medicines, some cash.
+• Leave your plan with someone at home.
+• If someone is detained, the group calmly notes names and legally follows where the vehicle goes — no one gets 'lost'.</div></details></div>
+    <div class="card"><div class="place" id="r-helptitle">Helplines · tap to call</div><div class="telrow" id="r-tels"><a class="tel" href="tel:112">📞 112 · All emergencies</a><a class="tel" href="tel:100">📞 100 · Police</a><a class="tel" href="tel:181">📞 181 · Women's helpline</a><a class="tel" href="tel:1091">📞 1091 · Women police</a><a class="tel" href="tel:102">📞 102 · Ambulance</a><a class="tel" href="tel:15100">📞 15100 · Free legal aid</a></div></div>
+    <button class="ghost" id="r-back" onclick="goBack()">← back</button>
+  </section>
+
+  <!-- MARCH KIT -->
+  <section class="screen" id="scr-kit">
+    <h1 id="k-title">March Kit</h1>
+    <p class="tagline" id="k-tag" style="margin-bottom:6px">What the body and the buddy need. Mark your own spots as you find them — everything stays on this phone.</p>
+    <div id="k-body"><details class="rt"><summary>🚻 Toilets</summary><div class="bd">Sulabh complex on Jantar Mantar Road; Palika Bazar and metro stations (Janpath, Patel Chowk) have facilities. Go before you need to — queues grow with the crowd.</div></details><details class="rt"><summary>💧 Water</summary><div class="bd">Water tankers and langar are common at the protest site; metro stations have water. Carry at least 1 litre; refill whenever you can, not when you're thirsty.</div></details><details class="rt"><summary>🍛 Food</summary><div class="bd">Bhandara/langar often runs at the site. Connaught Place and Shivaji Stadium area have eateries. Carry dry snacks — chana, peanuts, glucose biscuits.</div></details><details class="rt"><summary>📶 Network zones</summary><div class="bd">Signal is often jammed or overloaded at the site; it's usually better toward Connaught Place. Note the last spot you had signal. Agree on offline meeting points — and remember SMS often gets through when data fails.</div></details><details class="rt"><summary>🅿️ Parking</summary><div class="bd">Palika Bazar underground parking and Baba Kharak Singh Marg. Roads toward Parliament close on protest days — the metro is wiser (Janpath is the closest station).</div></details><details class="rt"><summary>🚇 Metro</summary><div class="bd">Janpath (closest), Patel Chowk, Rajiv Chowk. Stations can close on short notice — know the walking route to the next one before you need it.</div></details><div class="card"><div class="place">📍 Mark your own spots</div>
+      <select id="mk-cat"><option value="0">🚻 Toilet</option><option value="1">💧 Water</option><option value="2">🍛 Food</option><option value="3">📶 Network</option><option value="4">🅿️ Parking</option><option value="5">🤝 Meeting point</option><option value="6">➕ Other</option></select>
+      <input type="text" id="mk-txt" placeholder="e.g. water cooler near Gate 2" maxlength="80">
+      <button class="smallbtn" onclick="addMark()">+ Mark it</button>
+      <div id="mk-list"><div class="breathTxt" style="text-align:left;margin-top:8px">Nothing marked yet — add water points, toilets, meeting spots as you find them.</div></div></div><details class="rt"><summary>🦶 Feet — every 30 minutes</summary><div class="bd">Rise on your toes ×10. Rock back on your heels ×10. Circle each ankle 5 times each way. Keep shifting weight foot to foot while standing. Comfortable shoes, dry socks.</div></details><details class="rt"><summary>🤷 Shoulders</summary><div class="bd">Roll shoulders backward ×10, forward ×10. Pull one arm across your chest, hold 15 seconds, switch. Shrug up to your ears, hold 5 seconds, release — ×5.</div></details><details class="rt"><summary>🙆 Neck — slowly!</summary><div class="bd">Ear toward shoulder, hold 10 seconds each side. Chin to chest, hold 10 seconds. Slow half-circles ×5. Never jerk, never roll fully backward.</div></details><div class="card"><div class="place">🛡 Saheli — for the women marching</div>
+      <div class="story" style="font-size:14.5px;white-space:pre-line">• Move in a group of three or more; fix a meeting point BEFORE entering the crowd.
+• Share your plan and timings with someone at home.
+• Keep key numbers on paper too — phones die, get snatched, get jammed.
+• If uneasy, move toward the stage, volunteers or the women's help desk — never toward the edges.
+• After sunset stay with your group, and remember the sunset arrest rule (see Rights page).
+• Trust your instinct. It is data.</div>
+      <div class="telrow">
+        <a class="tel" href="tel:181">📞 181</a>
+        <a class="tel" href="tel:1091">📞 1091</a>
+        <a class="tel" href="tel:112">📞 112</a>
+      </div>
+      <button class="smallbtn siren" id="sirenBtn" onclick="siren(this)">🚨 Sound the siren</button>
+      <button class="smallbtn sosb" onclick="sosSms()">📨 SOS message to my emergency contact</button>
+      <div class="breathTxt" style="text-align:left;margin-top:8px">Uses the emergency contact saved in your Shanti Card — save it there first. Your GPS location is attached if the phone allows (GPS works even without internet).</div></div></div>
+    <button class="ghost" id="k-back" onclick="goBack()">← back</button>
+  </section>
+
+  <!-- PURPOSE -->
+  <section class="screen" id="scr-purpose">
+    <h1>Purpose of the Protest</h1>
+    <p class="tagline">Why this many, from this many places, at the same time.</p>
+    <div class="card">
+      <div class="story" style="white-space:pre-line">A nation has come together for change — not for a party, not for an ideology. Look around: no single uniform, no membership card, no leader's photo that everyone carries. Only the flag we all share, and the Constitution that belongs to each of us equally.
+<i>देश किसी दल के लिए नहीं, बदलाव के लिए जुटा है।</i>
+
+Some of us carry our own cause — an exam that vanished, a year of preparation that was taken away.
+<i>कुछ अपने लिए चले हैं।</i>
+
+Some of us carry someone else's — a brother, a friend, a neighbour's daughter who studied three years by a single bulb.
+<i>कुछ किसी अपने के लिए चले हैं।</i>
+
+And some of us know no one affected at all. We stepped out anyway — out of the simple empathy of being a human being. That is not a lesser reason. It may be the greatest one.
+<i>और कुछ सिर्फ़ इंसानियत के नाते चले हैं। यही सबसे बड़ी वजह है।</i></div>
+    </div>
+    <div class="card">
+      <div class="story" style="white-space:pre-line">We have gathered from everywhere, because we heard that people were coming together — simply to be seen.
+<i>हम हर कोने से आए हैं — क्योंकि सुना था कि लोग साथ आ रहे हैं, बस दिखने के लिए।</i>
+
+This number is not meant to overwhelm the government. It is meant to show the government how many carry the same oppression — or carry it through their fathers and mothers, their daughters and sons, their grandparents, their friends, their brothers and sisters.
+<i>यह संख्या किसी को डराने के लिए नहीं है। यह दिखाने के लिए है कि यह बोझ कितने लोग उठाए चल रहे हैं।</i>
+
+This is about how those in power have answered their own people — with contempt for anyone who simply asks, "What is happening?" — as if the question itself were a crime.
+<i>"क्या हो रहा है?" — यह सवाल पूछना अपराध नहीं है।</i>
+
+Enough. Now we come together.
+<i>बस। अब हम साथ आते हैं।</i></div>
+    </div>
+    <div class="card hist">
+      <div class="story" style="text-align:center;font-size:22px;line-height:1.5"><b>To walk is all that matters.</b><br><i style="font-size:17px">चलना ही सब कुछ है।</i></div>
+    </div>
+    <p class="tagline">Whoever you are, whyever you came — you belong here. Welcome.</p>
+    <button class="ghost" onclick="goBack()">← back</button>
+  </section>
+</div>
+
+<script>
+/* resilient storage & history — some phone file-viewers block these,
+   so the app must survive without them */
+let STORE;
+try{
+  localStorage.setItem("__t","1"); localStorage.removeItem("__t");
+  STORE = localStorage;
+}catch(e){
+  const _m = {};
+  STORE = { getItem:k=> (k in _m ? _m[k] : null),
+            setItem:(k,v)=>{ _m[k] = String(v); },
+            removeItem:k=>{ delete _m[k]; } };
+}
+let HIST_OK = true;
+function goBack(){ if(HIST_OK){ try{ history.back(); return; }catch(e){} } show("home", true); }
+
+/* ---------------- bilingual UI strings ---------------- */
+const L = {
+en:{
+  brandSub:"WE HOLD THIS GROUND TOGETHER", langBtn:"हिंदी", hTitle:"Holding Ground",
+  hTag:"A nation has gathered for change. This is its companion — why we stay, how we stay safe, and how we care for one another. No score, no enemy — only patience, discipline, and each other.",
+  hBegin:"🕯 Holding Ground — why we stay & how we stay safe", hPurpose:"🕊 Purpose of the Protest", hShanti:"My Shanti Card",
+  hNote:"Non-violent by design. Works fully offline — no internet, no login, no server. Nothing you type ever leaves this phone.",
+  hFoot:"Inspired by the road every generation has walked.\nइंक़लाब ज़िंदाबाद — long live change.",
+  steps:"steps", sangat:"walking in spirit", walk:"Walk on →", walkFirst:"Take the first step →",
+  home:"← back", finish:"",
+  histTag:"REMEMBER · इतिहास",
+  ritualTag:"A moment of peace", skip:"", breathTxt:"Breathe in as it grows… out as it fades. Three rounds.",
+  diyaTxt:"Tap to light a diya for her.", diyaDone:"It burns. Small flames outlast big speeches.",
+  wordL:"One silent word of thanks to a farmer:", wordBtn:"Offer it", wordDone:"Offered. He heard it, somewhere in a field.",
+  namBtn:"🙏 Send a namaste down the line", namDone:"namastes moving through the crowd",
+  silenceTxt:"Ten seconds of silence for the mountains.", silenceGo:"Begin the silence", silenceDone:"The mountains heard.",
+  songTxt:"Sing it, hum it, or just read it slowly:",
+  scrollL:"Your one line for the country:", scrollBtn:"Add my line to the scroll", scrollDone:"Your line is on the scroll.",
+  fin:"No one lost today.\nThe march is the win.\nइंक़लाब ज़िंदाबाद — long live the change of hearts.",
+  again:"Walk it again →",
+  sTitle:"Shanti Card", sTag:"Two cards. One to show the world, one that never leaves your phone.",
+  lName:"Your name (or a chosen name — you decide what the world sees):", lWhy:"I walk because…",
+  pledge:"I walk without violence, with love for my country and for all its people. My anger is at wrongs, never at humans. — The March · Shanti Pledge",
+  preview:"Preview my card", dl:"Download card as image (share if YOU choose)",
+  privnote:"🔒 PRIVATE SAFETY CARD — saved only on this phone. This app has no server and no internet: nothing below is ever uploaded or shared. Show it to a medic or a friend only if you need to. Never post personal details publicly at a protest — not even to prove a point.",
+  lEm:"Emergency contact (name & number):", lBlood:"Blood group:", lHelp:"Lawyer / legal-aid helpline:",
+  save:"Save on this phone only", saved:"Saved ✓ (on this device only)", back:"← back",
+  hRights:"⚖️ Know Your Rights", hKit:"🎒 March Kit — food · water · safety",
+  rTitle:"Your Rights on the Road",
+  rDisc:"General legal information for India, not legal advice — laws and local orders change, and every situation differs. Confirm with a lawyer or the free legal-aid helpline 15100. New criminal-law (BNSS) sections are given, with old ones in brackets where useful.",
+  rHelp:"Helplines · tap to call",
+  kTitle:"March Kit",
+  kTag:"What the body and the buddy need. Mark your own spots as you find them — everything stays on this phone.",
+  mkTitle:"📍 Mark your own spots", mkPh:"e.g. water cooler near Gate 2",
+  mkAdd:"+ Mark it", mkEmpty:"Nothing marked yet — add water points, toilets, meeting spots as you find them.",
+  wTitle:"Saheli — for the women marching",
+  wTips:"• Move in a group of three or more; fix a meeting point BEFORE entering the crowd.\n• Share your plan and timings with someone at home.\n• Keep key numbers on paper too — phones die, get snatched, get jammed.\n• If uneasy, move toward the stage, volunteers or the women's help desk — never toward the edges.\n• After sunset stay with your group, and remember the sunset arrest rule (see Rights page).\n• Trust your instinct. It is data.",
+  sirenOn:"🚨 Sound the siren", sirenOff:"🔇 Stop the siren",
+  sosBtn:"📨 SOS message to my emergency contact",
+  sosBody:"EMERGENCY — I need help. I am at the march near Jantar Mantar. My location:",
+  sosHint:"Uses the emergency contact saved in your Shanti Card — save it there first. Your GPS location is attached if the phone allows (GPS works even without internet).",
+  listen:"🔊 Listen to this story", stopL:"⏹ Stop",
+  hShare:"📤 Share on WhatsApp",
+  shareTip:"This app travels best as a WhatsApp document. Tap Share → choose WhatsApp → send. The receiver just taps the file, then opens it with Chrome (Android) or the Documents app (iPhone).",
+  shareHow:"A copy named 'HOLDING GROUND.html' has been saved to your Downloads. To send it on WhatsApp: open any chat → Attach (📎) → Document → choose 'HOLDING GROUND.html' → send. The receiver taps the file to open the app. No internet needed after that."
+},
+hi:{
+  brandSub:"हम मिलकर डटे हैं", langBtn:"English", hTitle:"हम डटे हैं",
+  hTag:"देश बदलाव के लिए जुटा है। यह उसका साथी है — हम क्यों डटे हैं, सुरक्षित कैसे रहें, और एक-दूसरे का ख़याल कैसे रखें। न कोई अंक, न कोई दुश्मन — बस धैर्य, अनुशासन और एक-दूसरे का साथ।",
+  hBegin:"🕯 डटे रहना — क्यों और कैसे, सुरक्षित", hPurpose:"🕊 आंदोलन का उद्देश्य", hShanti:"मेरा शांति कार्ड",
+  hNote:"पूरी तरह अहिंसक। पूरी तरह ऑफ़लाइन — न इंटरनेट, न लॉगिन, न सर्वर। आप जो भी लिखें, वह इस फ़ोन से बाहर कभी नहीं जाता।",
+  hFoot:"उस राह से प्रेरित, जिस पर हर पीढ़ी चली है।\nइंक़लाब ज़िंदाबाद — बदलाव अमर रहे।",
+  steps:"क़दम", sangat:"साथ चल रहे हैं", walk:"चलते चलें →", walkFirst:"पहला क़दम →",
+  home:"← वापस", finish:"",
+  histTag:"याद रखो · REMEMBER",
+  ritualTag:"शांति का एक पल", skip:"", breathTxt:"बड़ा हो तो साँस भरो… छोटा हो तो छोड़ो। तीन बार।",
+  diyaTxt:"उसके नाम एक दिया जलाओ — छुओ।", diyaDone:"जल गया। छोटे दिये बड़े भाषणों से ज़्यादा टिकते हैं।",
+  wordL:"किसान के लिए धन्यवाद का एक मौन शब्द:", wordBtn:"अर्पित करें", wordDone:"अर्पित। किसी खेत में, उस तक पहुँच गया।",
+  namBtn:"🙏 क़तार में नमस्ते भेजो", namDone:"नमस्ते भीड़ में आगे बढ़ रहे हैं",
+  silenceTxt:"पहाड़ों के लिए दस सेकंड का मौन।", silenceGo:"मौन शुरू करें", silenceDone:"पहाड़ों ने सुन लिया।",
+  songTxt:"गाओ, गुनगुनाओ, या बस धीरे-धीरे पढ़ो:",
+  scrollL:"देश के नाम आपकी एक पंक्ति:", scrollBtn:"मेरी पंक्ति जोड़ो", scrollDone:"आपकी पंक्ति दर्ज हो गई।",
+  fin:"आज कोई नहीं हारा।\nयात्रा ही जीत है।\nइंक़लाब ज़िंदाबाद — दिलों का बदलाव अमर रहे।",
+  again:"फिर से चलें →",
+  sTitle:"शांति कार्ड", sTag:"दो कार्ड। एक दुनिया को दिखाने के लिए, एक जो फ़ोन से बाहर कभी नहीं जाता।",
+  lName:"आपका नाम (या कोई भी चुना हुआ नाम — दुनिया क्या देखे, यह आप तय करें):", lWhy:"मैं चलता/चलती हूँ क्योंकि…",
+  pledge:"मैं बिना हिंसा चलूँगा/चलूँगी, अपने देश और उसके हर इंसान से प्रेम के साथ। मेरा ग़ुस्सा ग़लत बातों पर है, इंसानों पर कभी नहीं। — द मार्च · शांति संकल्प",
+  preview:"कार्ड देखें", dl:"कार्ड इमेज डाउनलोड करें (बाँटना है या नहीं — आपकी मर्ज़ी)",
+  privnote:"🔒 निजी सुरक्षा कार्ड — केवल इसी फ़ोन में सुरक्षित। इस ऐप का कोई सर्वर नहीं, कोई इंटरनेट नहीं: नीचे लिखा कुछ भी कहीं अपलोड या साझा नहीं होता। ज़रूरत पड़ने पर ही किसी डॉक्टर या मित्र को दिखाएँ। धरने में अपनी निजी जानकारी सार्वजनिक कभी न करें — कुछ साबित करने के लिए भी नहीं।",
+  lEm:"आपातकालीन संपर्क (नाम व नंबर):", lBlood:"ब्लड ग्रुप:", lHelp:"वकील / क़ानूनी सहायता हेल्पलाइन:",
+  save:"केवल इस फ़ोन पर सुरक्षित करें", saved:"सुरक्षित ✓ (केवल इसी डिवाइस पर)", back:"← वापस",
+  hRights:"⚖️ अपने अधिकार जानें", hKit:"🎒 यात्रा किट — खाना · पानी · सुरक्षा",
+  rTitle:"राह पर आपके अधिकार",
+  rDisc:"यह भारत के लिए सामान्य क़ानूनी जानकारी है, क़ानूनी सलाह नहीं — क़ानून और स्थानीय आदेश बदलते रहते हैं, और हर स्थिति अलग होती है। वकील या मुफ़्त क़ानूनी सहायता हेल्पलाइन 15100 से पुष्टि करें। नए आपराधिक क़ानून (BNSS) की धाराएँ दी गई हैं, जहाँ ज़रूरी हो पुरानी भी।",
+  rHelp:"हेल्पलाइन · छूकर कॉल करें",
+  kTitle:"यात्रा किट",
+  kTag:"शरीर और साथी — दोनों की ज़रूरतें। अपनी जगहें ख़ुद चिह्नित करें — सब कुछ इसी फ़ोन में रहता है।",
+  mkTitle:"📍 अपनी जगहें चिह्नित करें", mkPh:"जैसे — गेट 2 के पास पानी",
+  mkAdd:"+ चिह्नित करें", mkEmpty:"अभी कुछ चिह्नित नहीं — पानी, शौचालय, मिलने की जगहें मिलते ही जोड़ें।",
+  wTitle:"सहेली — मार्च में शामिल महिलाओं के लिए",
+  wTips:"• तीन या ज़्यादा के समूह में चलें; भीड़ में घुसने से पहले मिलने की जगह तय करें।\n• अपना प्लान और समय घर पर किसी को बताएँ।\n• ज़रूरी नंबर काग़ज़ पर भी रखें — फ़ोन बंद, गुम या जाम हो सकता है।\n• असहज लगे तो मंच, वालंटियर या महिला हेल्प-डेस्क की ओर बढ़ें — किनारों की ओर कभी नहीं।\n• सूर्यास्त के बाद समूह के साथ रहें; सूर्यास्त गिरफ़्तारी नियम याद रखें (अधिकार पेज देखें)।\n• अपनी अंतरात्मा पर भरोसा करें। वह भी एक सूचना है।",
+  sirenOn:"🚨 सायरन बजाएँ", sirenOff:"🔇 सायरन बंद करें",
+  sosBtn:"📨 आपातकालीन संपर्क को SOS संदेश",
+  sosBody:"आपातकाल — मुझे मदद चाहिए। मैं जंतर मंतर के पास मार्च में हूँ। मेरी लोकेशन:",
+  sosHint:"शांति कार्ड में सुरक्षित आपातकालीन संपर्क का उपयोग होता है — पहले वहाँ नंबर सुरक्षित करें। फ़ोन अनुमति दे तो GPS लोकेशन भी जुड़ जाती है (GPS बिना इंटरनेट भी चलता है)।",
+  listen:"🔊 यह कहानी सुनें", stopL:"⏹ रोकें",
+  hShare:"📤 WhatsApp पर बाँटें",
+  shareTip:"यह ऐप WhatsApp डॉक्यूमेंट के रूप में सबसे अच्छा पहुँचता है। Share दबाएँ → WhatsApp चुनें → भेज दें। पाने वाला फ़ाइल छुए, फिर Chrome (Android) या Documents ऐप (iPhone) में खोले।",
+  shareHow:"'HOLDING GROUND.html' नाम की एक कॉपी आपके Downloads में सुरक्षित हो गई है। WhatsApp पर भेजने के लिए: कोई भी चैट खोलें → Attach (📎) → Document → 'HOLDING GROUND.html' चुनें → भेज दें। पाने वाला फ़ाइल छूकर ऐप खोल लेगा। उसके बाद इंटरनेट की ज़रूरत नहीं।"
+}};
+
+/* ---------------- the road: checkpoints & history ---------------- */
+const SEQ = [
+{t:"cp", place:{en:"JANTAR MANTAR · THE START", hi:"जंतर मंतर · शुरुआत"},
+ story:{en:"Masterji waits under the great stone instruments, a cloth jhola on his shoulder. \"In here,\" he says, \"I carry two things: Bhagat Singh's jail notebook, and the poems of Maulana Hasrat Mohani — the poet who first gave us the words 'Inquilab Zindabad'. Not long-live-anger. Long live CHANGE.\n\nThese stones were cut three hundred years ago to measure the sky honestly. Today we measure something simpler: how far ordinary people will walk for the truth. Tie your laces. We walk without violence — and we cannot lose, because walking together is itself the victory.\"",
+ hi:"पत्थर के विशाल यंत्रों के नीचे मास्टरजी खड़े हैं, कंधे पर कपड़े का झोला। \"इसमें,\" वे कहते हैं, \"दो चीज़ें हैं: भगत सिंह की जेल नोटबुक, और मौलाना हसरत मोहानी की शायरी — जिन्होंने पहली बार कहा 'इंक़लाब ज़िंदाबाद'। ग़ुस्सा ज़िंदाबाद नहीं — बदलाव ज़िंदाबाद।\n\nये पत्थर तीन सौ साल पहले आसमान को सच-सच नापने के लिए तराशे गए थे। आज हम कुछ आसान नापेंगे: सच के लिए आम लोग कितनी दूर चल सकते हैं। फीते बाँध लो। हम बिना हिंसा चलेंगे — और हम हार नहीं सकते, क्योंकि साथ चलना ही जीत है।\""},
+ ritual:"breath"},
+
+{t:"cp", place:{en:"THE NEEM SHADE · SANSAD MARG", hi:"नीम की छाँव · संसद मार्ग"},
+ story:{en:"Under the neem sits Ravi, 26. Three years of coaching, borrowed fees, a rented cot in Mukherjee Nagar. The third exam of his life was cancelled last month — the paper leaked again, sold before he had even slept. His father still tells the village his son will be an officer.",
+ hi:"नीम के नीचे रवि बैठा है, उम्र 26। तीन साल की कोचिंग, उधार की फ़ीस, मुखर्जी नगर में किराये की खाट। पिछले महीने उसकी ज़िंदगी की तीसरी परीक्षा रद्द हुई — पर्चा फिर लीक हो गया, उसके सोने से पहले ही बिक चुका था। उसके पिता आज भी गाँव में कहते हैं — बेटा अफ़सर बनेगा।"},
+ q:{en:"Why do question papers leak faster than promises are kept?", hi:"पर्चे वादों से पहले क्यों लीक हो जाते हैं?"},
+ ritual:"breath"},
+
+{t:"hist", story:{en:"1921 — a poet, Hasrat Mohani, gave a sleeping country two words: Inquilab Zindabad. 1930 — a frail man walked 240 miles to the sea and picked up a fistful of salt. An empire that ruled the oceans learned what a walk can do.",
+ hi:"1921 — एक शायर, हसरत मोहानी, ने सोते हुए देश को दो शब्द दिए: इंक़लाब ज़िंदाबाद। 1930 — एक दुबला-सा आदमी 240 मील पैदल चलकर समुद्र तक गया और मुट्ठी भर नमक उठा लिया। समुद्रों पर राज करने वाली हुकूमत ने जाना कि एक पदयात्रा क्या कर सकती है।"}},
+
+{t:"cp", place:{en:"THE OLD POST OFFICE", hi:"पुराना डाकघर"},
+ story:{en:"At the post office steps, Masterji unfolds a letter that was never posted. Santosh, a farmer of Vidarbha, wrote it: \"I grew more this year than ever before. I earned less than ever before. I am not asking for charity. I am asking for the price that was promised to me.\"",
+ hi:"डाकघर की सीढ़ियों पर मास्टरजी एक चिट्ठी खोलते हैं जो कभी पोस्ट नहीं हुई। विदर्भ के किसान संतोष ने लिखी थी: \"इस साल मैंने पहले से ज़्यादा उगाया। और कमाया पहले से भी कम। मैं भीख नहीं माँग रहा। मैं वह दाम माँग रहा हूँ जिसका मुझसे वादा था।\""},
+ q:{en:"Why must the hand that feeds a nation fold itself in petition?", hi:"जो हाथ देश को खिलाता है, उसे अर्ज़ी के लिए क्यों जुड़ना पड़े?"},
+ ritual:"word"},
+
+{t:"cp", place:{en:"PATEL CHOWK", hi:"पटेल चौक"},
+ story:{en:"Rahman and Mohan have shared a wall, a water tap and a tiffin for thirty years. Lately the television shouts, every night, that they are enemies. They looked at each other and laughed. Then they grew quiet — because their sons had not laughed.\n\nWe pass the statue of Patel, the man who stitched five hundred and sixty-two pieces into one country. Stitching, Masterji says, is slow work. Tearing takes one evening of television.",
+ hi:"रहमान और मोहन तीस साल से एक दीवार, एक नल और एक टिफ़िन बाँटते आए हैं। आजकल टीवी हर रात चिल्लाता है कि वे दुश्मन हैं। दोनों ने एक-दूसरे को देखा और हँस पड़े। फिर चुप हो गए — क्योंकि उनके बेटे नहीं हँसे थे।\n\nहम पटेल की प्रतिमा के पास से गुज़रते हैं — जिस आदमी ने पाँच सौ बासठ टुकड़ों को सीकर एक देश बनाया। मास्टरजी कहते हैं — सीना धीमा काम है। फाड़ने के लिए टीवी की एक शाम काफ़ी है।"},
+ q:{en:"Who profits when neighbours are taught to fear each other?", hi:"पड़ोसियों को एक-दूसरे से डरना सिखाकर फ़ायदा किसका होता है?"},
+ ritual:"namaste"},
+
+{t:"hist", story:{en:"1975 — an Emergency was declared and the questions were jailed. 1977 — the people queued at the ballot box, quietly, together. The government changed. No stone was thrown. The queue was enough.",
+ hi:"1975 — आपातकाल लगा और सवालों को जेल में डाल दिया गया। 1977 — लोग चुपचाप, साथ-साथ, मतपेटी की क़तार में लगे। सरकार बदल गई। एक पत्थर नहीं चला। क़तार ही काफ़ी थी।"}},
+
+{t:"cp", place:{en:"THE BANK STEPS", hi:"बैंक की सीढ़ियाँ"},
+ story:{en:"On the steps of the great bank, Meena opens a small notebook: cylinder, school fees, onions, medicine, bus pass. Every month the numbers climb; only the salary stands still. She is the finance minister of a two-room house — and no one has ever consulted her.",
+ hi:"बड़े बैंक की सीढ़ियों पर मीना अपनी छोटी-सी कॉपी खोलती है: सिलेंडर, स्कूल फ़ीस, प्याज़, दवाई, बस पास। हर महीने आँकड़े चढ़ते हैं; बस तनख़्वाह वहीं खड़ी रहती है। वह दो कमरों के घर की वित्त मंत्री है — और उससे आज तक किसी ने सलाह नहीं ली।"},
+ q:{en:"Why does the kitchen always pay for the palace's applause?", hi:"महल की तालियों का दाम हमेशा रसोई ही क्यों चुकाती है?"},
+ ritual:"diya"},
+
+{t:"cp", place:{en:"THE MOUNTAIN VOICE", hi:"पहाड़ की आवाज़"},
+ story:{en:"Tsering, a shepherd from Ladakh, has walked the furthest of us all. \"Our glaciers are shrinking,\" he says. \"A teacher from my land once fasted in minus twenty degrees, and then walked toward Delhi, so that this city would remember its own mountains. He was met with barricades. The Himalaya waters half of India. When ice speaks, it speaks only once.\"",
+ hi:"लद्दाख़ का चरवाहा त्सेरिंग हम सब से लंबा रास्ता चलकर आया है। \"हमारे ग्लेशियर सिकुड़ रहे हैं,\" वह कहता है। \"मेरी धरती के एक शिक्षक ने कभी शून्य से बीस नीचे उपवास किया, फिर दिल्ली की ओर पैदल चले — ताकि यह शहर अपने ही पहाड़ों को याद रखे। रास्ते में उन्हें बैरिकेड मिले। हिमालय आधे भारत को पानी देता है। बर्फ़ जब बोलती है, एक ही बार बोलती है।\""},
+ q:{en:"If the glaciers die, honourable sirs, what will your files irrigate?", hi:"माननीयो, अगर ग्लेशियर मर गए, तो आपकी फ़ाइलें किस खेत को सींचेंगी?"},
+ ritual:"silence"},
+
+{t:"hist", story:{en:"2020 — farmers sat at Delhi's gates through winter, rain and ridicule, for over a year. They sang, cooked langar, buried their dead, and stayed. The three laws were repealed. The gate heard.",
+ hi:"2020 — किसान दिल्ली की सरहदों पर बैठे — सर्दी, बारिश और मज़ाक़ सहते हुए, एक साल से ज़्यादा। वे गाते रहे, लंगर पकाते रहे, अपनों को विदा करते रहे, और डटे रहे। तीनों क़ानून वापस हुए। दरवाज़े ने सुन लिया।"}},
+
+{t:"cp", place:{en:"RAISINA RISE", hi:"रायसीना की चढ़ाई"},
+ story:{en:"The road climbs. Ayesha walks beside us carrying a press card and a question — that is all a journalist is, a citizen who asks louder. Lately, she says, questions are being renamed: sedition, agenda, anti-national. She keeps asking anyway. Her recorder is older than most news channels' courage.",
+ hi:"सड़क चढ़ने लगती है। आयशा हमारे साथ चल रही है — एक प्रेस कार्ड और एक सवाल लिए। पत्रकार होता ही यही है: एक नागरिक जो ज़रा ऊँची आवाज़ में पूछता है। वह कहती है, आजकल सवालों के नाम बदले जा रहे हैं: देशद्रोह, एजेंडा, एंटी-नेशनल। फिर भी वह पूछती रहती है। उसका रिकॉर्डर कई न्यूज़ चैनलों की हिम्मत से ज़्यादा पुराना है।"},
+ q:{en:"If every question is anti-national, what remains of the nation to ask?", hi:"अगर हर सवाल एंटी-नेशनल है, तो सवाल पूछने के लिए देश बचेगा कहाँ?"},
+ ritual:"song"},
+
+{t:"cp", place:{en:"THE GATES OF PARLIAMENT", hi:"संसद के द्वार"},
+ story:{en:"The gates. Masterji opens the jail notebook and reads the words Bhagat Singh actually left us: \"They may kill me, but they cannot kill my ideas.\"\n\nHe closes it gently. \"No one lost today. A government is only a tenant — the house belongs to the people. Every time this country has truly walked together, something has fallen: sometimes a law, sometimes a fear, sometimes a government. And something has always risen — us. Now write your line, and join the scroll of everyone who walked.\"",
+ hi:"द्वार आ गए। मास्टरजी जेल नोटबुक खोलते हैं और वे शब्द पढ़ते हैं जो भगत सिंह सचमुच छोड़ गए: \"वे मुझे मार सकते हैं, पर मेरे विचारों को नहीं मार सकते।\"\n\nफिर धीरे से बंद कर देते हैं। \"आज कोई नहीं हारा। सरकार तो किरायेदार है — घर जनता का है। जब-जब यह देश सचमुच साथ चला है, कुछ न कुछ गिरा है: कभी क़ानून, कभी डर, कभी सरकार। और हर बार कुछ उठा भी है — हम। अब अपनी पंक्ति लिखो, और चलने वालों की सूची में जुड़ जाओ।\""},
+ ritual:"scroll"}
+];
+
+const SEED = [
+ {en:"I walk so my daughter can ask questions without fear.", hi:"मैं चलती हूँ ताकि मेरी बेटी बिना डरे सवाल पूछ सके।"},
+ {en:"मैं चलता हूँ ताकि किसान का बेटा किसान रहना चुने, मजबूरी न हो।", hi:"मैं चलता हूँ ताकि किसान का बेटा किसान रहना चुने, मजबूरी न हो।"},
+ {en:"I walk because my neighbour's fear is my fear too.", hi:"मैं चलता हूँ क्योंकि मेरे पड़ोसी का डर मेरा भी डर है।"},
+ {en:"For the mountains that cannot march.", hi:"उन पहाड़ों के लिए, जो ख़ुद चल नहीं सकते।"}
+];
+
+/* ---------------- state ---------------- */
+let S = { lang: STORE.getItem("ek_lang") || "en",
+          i: parseInt(STORE.getItem("ek_i") || "0"),
+          steps: parseInt(STORE.getItem("ek_steps") || "0"),
+          started:false, nam:0, sangat: 11208 + Math.floor(Math.random()*900) };
+const T = () => L[S.lang];
+const $ = id => document.getElementById(id);
+
+function toggleLang(){ S.lang = S.lang==="en" ? "hi" : "en";
+  STORE.setItem("ek_lang", S.lang); paint(); }
+
+let CUR = "home";
+function show(name, fromPop){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $("scr-"+name).classList.add("on");
+  if(!fromPop && CUR !== name && HIST_OK){
+    try{ history.pushState({scr:name}, ""); }catch(e){ HIST_OK = false; }
+  }
+  CUR = name;
+  stopSpeech();
+  if(name === "march") lockScreen(); else unlockScreen();
+  paint(); window.scrollTo(0,0);
+}
+window.addEventListener("popstate", e => {
+  show((e.state && e.state.scr) || "home", true);
+});
+/* swipe right anywhere = back */
+let _tx = 0, _ty = 0;
+document.addEventListener("touchstart", e => { _tx = e.touches[0].clientX; _ty = e.touches[0].clientY; }, {passive:true});
+document.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - _tx, dy = e.changedTouches[0].clientY - _ty;
+  if(dx > 90 && Math.abs(dy) < 70 && CUR !== "home") goBack();
+}, {passive:true});
+/* keep the screen awake while marching */
+let WL = null;
+async function lockScreen(){
+  try{ if("wakeLock" in navigator && !WL){
+    WL = await navigator.wakeLock.request("screen");
+    WL.addEventListener("release", ()=>{ WL = null; });
+  }}catch(e){}
+}
+function unlockScreen(){ try{ WL && WL.release(); }catch(e){} WL = null; }
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "visible" && CUR === "march") lockScreen();
+});
+/* day-glare & text-size toggles */
+function toggleSun(){
+  document.body.classList.toggle("sun");
+  STORE.setItem("ek_sun", document.body.classList.contains("sun") ? "1" : "");
+}
+function toggleBig(){
+  document.body.classList.toggle("big");
+  STORE.setItem("ek_big", document.body.classList.contains("big") ? "1" : "");
+}
+
+function startMarch(){ show("march"); }
+
+function paint(){
+  const t = T();
+  $("langBtn").textContent = t.langBtn;
+  $("brandSub").textContent = t.brandSub;
+  $("h-title").textContent = t.hTitle; $("h-tag").textContent = t.hTag;
+  $("h-begin").textContent = t.hBegin;
+  if($("h-purpose")) $("h-purpose").textContent = t.hPurpose;
+  $("h-shanti").textContent = t.hShanti; $("h-note").textContent = t.hNote;
+  $("h-foot").innerText = t.hFoot;
+  $("homeBtn").textContent = t.home;
+  $("s-title").textContent = t.sTitle; $("s-tag").textContent = t.sTag;
+  $("s-l-name").textContent = t.lName; $("s-l-why").textContent = t.lWhy;
+  $("s-preview").textContent = t.preview; $("s-dl").textContent = t.dl;
+  $("s-privnote").textContent = t.privnote;
+  $("s-l-em").textContent = t.lEm; $("s-l-blood").textContent = t.lBlood; $("s-l-help").textContent = t.lHelp;
+  $("s-save").textContent = t.save; $("s-back").textContent = t.back;
+  $("h-rights").textContent = t.hRights; $("h-kit").textContent = t.hKit;
+  $("h-share").textContent = t.hShare;
+  $("h-sharetip").textContent = t.shareTip;
+  if($("share-note").style.display !== "none") $("share-note").textContent = t.shareHow;
+  $("r-title").textContent = t.rTitle; $("r-disc").textContent = t.rDisc;
+  $("r-helptitle").textContent = t.rHelp; $("r-back").textContent = t.back;
+  $("k-title").textContent = t.kTitle; $("k-tag").textContent = t.kTag;
+  $("k-back").textContent = t.back;
+  renderRights(); renderKit();
+  updMeta();
+}
+
+function updMeta(){
+  if(!$("m-steps") || !$("m-sangat") || !$("fill")) return;
+  const t = T();
+  $("m-steps").textContent = "👣 " + S.steps.toLocaleString() + " " + t.steps;
+  $("m-sangat").textContent = "🕊 " + S.sangat.toLocaleString() + " " + t.sangat;
+  $("fill").style.width = Math.min(100, (S.i/(SEQ.length-1))*100) + "%";
+}
+setInterval(()=>{ S.sangat += Math.floor(Math.random()*3); if($("m-sangat")) updMeta(); }, 4000);
+
+/* ---------------- march rendering ---------------- */
+function renderNode(){
+  const t = T(); const n = SEQ[Math.min(S.i, SEQ.length-1)];
+  const box = $("node"); box.innerHTML = "";
+  const card = document.createElement("div");
+  card.className = "card" + (n.t==="hist" ? " hist" : "");
+  let h = "";
+  if(n.t==="hist"){ h += `<div class="place" style="color:#c9a35a">${t.histTag}</div>`; }
+  else { h += `<div class="place">${n.place[S.lang]}</div>`; }
+  h += `<div class="story">${n.story[S.lang]}</div>`;
+  if(n.q) h += `<div class="question">❝ ${n.q[S.lang]} ❞</div>`;
+  card.innerHTML = h;
+  if("speechSynthesis" in window){
+    const sp = document.createElement("button"); sp.className = "smallbtn speak";
+    sp.textContent = t.listen; sp.onclick = ()=>speakNode(sp);
+    card.appendChild(sp);
+  }
+  if(n.ritual){ card.appendChild(ritualEl(n.ritual)); }
+  box.appendChild(card);
+  $("walkBtn").style.display = "";
+  $("walkBtn").textContent = S.i===0 ? t.walkFirst : (S.i >= SEQ.length-1 ? t.finish : t.walk);
+  updMeta();
+}
+
+function ritualEl(kind){
+  const t = T(); const w = document.createElement("div"); w.className = "ritual";
+  const title = document.createElement("h4"); title.textContent = "🕊 " + t.ritualTag; w.appendChild(title);
+  if(kind==="breath"){
+    w.innerHTML += `<div class="breathC"></div><div class="breathTxt">${t.breathTxt}</div>`;
+  }
+  if(kind==="diya"){
+    const d = document.createElement("div"); d.className="diya"; d.textContent="🪔";
+    const msg = document.createElement("div"); msg.className="breathTxt"; msg.textContent = t.diyaTxt;
+    d.onclick = ()=>{ d.classList.add("lit"); msg.textContent = t.diyaDone; };
+    w.appendChild(d); w.appendChild(msg);
+  }
+  if(kind==="word"){
+    const lab = document.createElement("div"); lab.className="breathTxt"; lab.style.textAlign="left"; lab.textContent = t.wordL;
+    const inp = document.createElement("input"); inp.type="text"; inp.maxLength=30;
+    const b = document.createElement("button"); b.className="smallbtn"; b.textContent = t.wordBtn;
+    b.onclick = ()=>{ if(!inp.value.trim()) return; b.textContent = t.wordDone; b.classList.add("done"); inp.disabled = true; };
+    w.appendChild(lab); w.appendChild(inp); w.appendChild(b);
+  }
+  if(kind==="namaste"){
+    const b = document.createElement("button"); b.className="smallbtn"; b.textContent = t.namBtn;
+    const c = document.createElement("div"); c.className="counter";
+    b.onclick = ()=>{ S.nam++; c.textContent = "🙏 ".repeat(Math.min(S.nam,12)) + " " + S.nam + " " + t.namDone; };
+    w.appendChild(b); w.appendChild(c);
+  }
+  if(kind==="silence"){
+    const msg = document.createElement("div"); msg.className="breathTxt"; msg.textContent = t.silenceTxt;
+    const num = document.createElement("div"); num.className="silenceN";
+    const b = document.createElement("button"); b.className="smallbtn"; b.textContent = t.silenceGo;
+    b.onclick = ()=>{ b.disabled = true; let n = 10; num.textContent = n;
+      const iv = setInterval(()=>{ n--; num.textContent = n>0? n : "🏔"; if(n<=0){ clearInterval(iv); msg.textContent = t.silenceDone; b.style.display="none"; } },1000); };
+    w.appendChild(msg); w.appendChild(num); w.appendChild(b);
+  }
+  if(kind==="song"){
+    w.innerHTML += `<div class="breathTxt">${t.songTxt}</div>
+      <div class="song">हम होंगे कामयाब, हम होंगे कामयाब एक दिन…<br>मन में है विश्वास, पूरा है विश्वास।</div>`;
+  }
+  if(kind==="scroll"){
+    const lab = document.createElement("div"); lab.className="breathTxt"; lab.style.textAlign="left"; lab.textContent = t.scrollL;
+    const inp = document.createElement("textarea"); inp.rows=2; inp.maxLength=120;
+    const b = document.createElement("button"); b.className="smallbtn"; b.textContent = t.scrollBtn;
+    const sc = document.createElement("div"); sc.className="scrollbox";
+    const mine = STORE.getItem("ek_line");
+    const renderScroll = ()=>{ sc.innerHTML="";
+      const lines = [];
+      const saved = STORE.getItem("ek_line"); if(saved) lines.push(saved);
+      SEED.forEach(s=>lines.push(s[S.lang]));
+      lines.forEach(x=>{ const d=document.createElement("div"); d.className="scrollline"; d.textContent=x; sc.appendChild(d); }); };
+    b.onclick = ()=>{ if(!inp.value.trim()) return;
+      STORE.setItem("ek_line", inp.value.trim());
+      b.textContent = t.scrollDone; b.classList.add("done"); inp.disabled=true; renderScroll(); };
+    if(mine){ inp.value = mine; }
+    renderScroll();
+    w.appendChild(lab); w.appendChild(inp); w.appendChild(b); w.appendChild(sc);
+  }
+  return w;
+}
+
+/* human-ish narration: best Indian male voice available, slow & deep,
+   sentence by sentence with natural pauses */
+let SPK = {on:false};
+function pickVoice(){
+  const vs = speechSynthesis.getVoices();
+  const norm = v => v.lang.replace("_","-").toLowerCase();
+  const prefs = S.lang==="hi" ? ["hi-in","hi"] : ["en-in","en-gb","en"];
+  for(const p of prefs){
+    const male = vs.find(v=>norm(v).startsWith(p) && /male|man|ravi|hemant|prabhat|kumar|deep/i.test(v.name));
+    if(male) return male;
+    const any = vs.find(v=>norm(v).startsWith(p));
+    if(any) return any;
+  }
+  return null;
+}
+function speakNode(btn){
+  const t = T();
+  if(SPK.on){ SPK.on = false; speechSynthesis.cancel(); btn.textContent = t.listen; return; }
+  const n = SEQ[Math.min(S.i, SEQ.length-1)];
+  const txt = n.story[S.lang].replace(/["“”]/g,"") + (n.q ? " … " + n.q[S.lang] : "");
+  const parts = txt.match(/[^.।?!\n]+[.।?!]*/g) || [txt];
+  const voice = pickVoice();
+  SPK.on = true; btn.textContent = t.stopL;
+  let i = 0;
+  const next = ()=>{
+    if(!SPK.on || i >= parts.length){ SPK.on = false; btn.textContent = t.listen; return; }
+    const piece = parts[i++].trim();
+    if(!piece){ next(); return; }
+    const u = new SpeechSynthesisUtterance(piece);
+    u.lang = S.lang === "hi" ? "hi-IN" : "en-IN";
+    if(voice) u.voice = voice;
+    u.rate = 0.85; u.pitch = 0.85;
+    u.onend = ()=>{ if(SPK.on) setTimeout(next, 340); };
+    u.onerror = ()=>{ SPK.on = false; btn.textContent = t.listen; };
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function stopSpeech(){ try{ if("speechSynthesis" in window){ SPK.on = false; speechSynthesis.cancel(); } }catch(e){} }
+/* some browsers load voices late — warm the list */
+if("speechSynthesis" in window){ try{ speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = ()=>speechSynthesis.getVoices(); }catch(e){} }
+
+async function appBlob(){
+  /* try reading our own file; if blocked, serialize a clean copy of the page */
+  try{
+    const r = await fetch(location.href);
+    if(r.ok) return await r.blob();
+  }catch(e){}
+  const cur = CUR;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $("scr-home").classList.add("on");
+  const sn = $("share-note"), disp = sn.style.display; sn.style.display = "none";
+  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  sn.style.display = disp;
+  if(cur !== "home"){ $("scr-home").classList.remove("on"); $("scr-"+cur).classList.add("on"); }
+  return new Blob([html], {type:"text/html"});
+}
+async function shareApp(){
+  const t = T();
+  let b = null;
+  try{ b = await appBlob(); }catch(e){}
+  /* 1: native share sheet with the file — pick WhatsApp there */
+  if(b){
+    try{
+      const f = new File([b], "HOLDING GROUND.html", {type:"text/html"});
+      if(navigator.canShare && navigator.canShare({files:[f]})){
+        await navigator.share({files:[f], title:"Holding Ground"}); return;
+      }
+    }catch(e){ if(e && e.name === "AbortError") return; }
+  }
+  /* 2: share sheet without file attachment */
+  try{
+    if(navigator.share){ await navigator.share({title:"Holding Ground", text:"Holding Ground — " + t.hTag}); return; }
+  }catch(e){ if(e && e.name === "AbortError") return; }
+  /* 3: save a copy to Downloads for manual WhatsApp attach */
+  if(b){
+    const a = document.createElement("a");
+    a.download = "HOLDING GROUND.html"; a.href = URL.createObjectURL(b); a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  }
+  const n = $("share-note"); n.textContent = t.shareHow; n.style.display = "block";
+}
+
+function advance(){
+  const t = T();
+  stopSpeech();
+  if(navigator.vibrate) navigator.vibrate(35);
+  if(S.i >= SEQ.length-1){ finale(); return; }
+  S.i++; S.steps += 260 + Math.floor(Math.random()*60);
+  STORE.setItem("ek_i", S.i); STORE.setItem("ek_steps", S.steps);
+  renderNode();
+}
+
+function finale(){
+  const t = T(); const box = $("node"); box.innerHTML = "";
+  const card = document.createElement("div"); card.className = "card";
+  card.innerHTML = `<div class="fin">✦<br>${t.fin.replace(/\n/g,"<br>")}<br>✦</div>
+    <div class="breathTxt">👣 ${S.steps.toLocaleString()} ${t.steps} · 🕊 ${S.sangat.toLocaleString()} ${t.sangat}</div>`;
+  box.appendChild(card);
+  const again = document.createElement("button"); again.className="bigbtn secondary"; again.textContent = t.again;
+  again.onclick = ()=>{ S.i=0; S.steps=0; STORE.setItem("ek_i",0); STORE.setItem("ek_steps",0); renderNode(); };
+  box.appendChild(again);
+  $("walkBtn").style.display = "none";
+}
+
+/* ---------------- shanti card ---------------- */
+function previewCard(){
+  const t = T();
+  const name = $("f-name").value.trim() || (S.lang==="en"?"A citizen":"एक नागरिक");
+  const why = $("f-why").value.trim() || (S.lang==="en"?"…because this is my country too.":"…क्योंकि यह देश मेरा भी है।");
+  STORE.setItem("ek_cname", $("f-name").value); STORE.setItem("ek_cwhy", $("f-why").value);
+  $("cp-name").textContent = "🕊 " + name;
+  $("cp-why").textContent = (S.lang==="en"?"I walk because ":"मैं चलता/चलती हूँ क्योंकि ") + why;
+  $("cp-pledge").textContent = t.pledge;
+  $("cardPrev").style.display = "block";
+}
+
+function downloadCard(){
+  previewCard();
+  const t = T();
+  const name = $("cp-name").textContent, why = $("cp-why").textContent, pledge = t.pledge;
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350;
+  const x = cv.getContext("2d");
+  const g = x.createLinearGradient(0,0,1080,1350);
+  g.addColorStop(0,"#2a1c0e"); g.addColorStop(.5,"#3a2410"); g.addColorStop(1,"#1d2a1a");
+  x.fillStyle = g; x.fillRect(0,0,1080,1350);
+  x.fillStyle = "#ff9933"; x.fillRect(60,90,320,10);
+  x.fillStyle = "#f3ecdd"; x.fillRect(380,90,320,10);
+  x.fillStyle = "#2e8b57"; x.fillRect(700,90,320,10);
+  x.fillStyle = "#4da3ff"; x.font = "bold 64px Georgia";
+  x.fillText(name, 60, 260);
+  x.fillStyle = "#f3ecdd"; x.font = "italic 44px Georgia";
+  wrap(x, why, 60, 380, 960, 62);
+  x.fillStyle = "#b8aa95"; x.font = "32px Georgia";
+  wrap(x, pledge, 60, 900, 960, 48);
+  x.fillStyle = "#4da3ff"; x.font = "36px Georgia";
+  x.fillText("THE MARCH · द मार्च", 60, 1270);
+  const a = document.createElement("a");
+  a.download = "shanti-card.png"; a.href = cv.toDataURL("image/png"); a.click();
+}
+function wrap(x, text, lx, ly, maxW, lh){
+  const words = text.split(" "); let line = "";
+  words.forEach(wd=>{ const test = line + wd + " ";
+    if(x.measureText(test).width > maxW){ x.fillText(line, lx, ly); line = wd + " "; ly += lh; }
+    else line = test; });
+  x.fillText(line, lx, ly);
+}
+
+function saveSafety(){
+  STORE.setItem("ek_em", $("f-em").value);
+  STORE.setItem("ek_blood", $("f-blood").value);
+  STORE.setItem("ek_help", $("f-help").value);
+  $("s-save").textContent = T().saved;
+  setTimeout(()=>{ $("s-save").textContent = T().save; }, 2500);
+}
+
+/* ---------------- rights data ---------------- */
+const RIGHTS = [
+{h:{en:"✊ Your right to be here", hi:"✊ यहाँ होने का आपका अधिकार"},
+ b:{en:"Article 19(1)(a) of the Constitution protects your freedom of speech; Article 19(1)(b) protects your right to assemble peacefully, without arms. A peaceful, unarmed protester is exercising a fundamental right — not committing a crime.\n\nNote: prohibitory orders (BNSS S.163, the old 'Section 144') are often in force around Parliament. Marching past the permitted point can mean detention even if you are peaceful. Know exactly where the permission ends before you set out.",
+ hi:"संविधान का अनुच्छेद 19(1)(क) आपकी अभिव्यक्ति की आज़ादी की रक्षा करता है; अनुच्छेद 19(1)(ख) बिना हथियार, शांतिपूर्ण सभा का अधिकार देता है। शांत, निहत्था प्रदर्शनकारी अपराध नहीं कर रहा — वह मौलिक अधिकार का प्रयोग कर रहा है।\n\nध्यान दें: संसद के आसपास अक्सर निषेधाज्ञा (BNSS धारा 163, पुरानी 'धारा 144') लागू रहती है। अनुमति की सीमा से आगे बढ़ने पर शांतिपूर्ण रहते हुए भी हिरासत हो सकती है। निकलने से पहले जान लें कि अनुमति कहाँ ख़त्म होती है।"}},
+{h:{en:"🛑 If police stop you", hi:"🛑 अगर पुलिस रोके"},
+ b:{en:"Stay calm. Don't run, don't push. Ask clearly: 'Am I being detained, or am I free to go?' Give your name and address if asked — beyond that, you may politely remain silent. Officers should wear visible name plates; calmly note names, ranks and vehicle numbers. Never sign any paper you haven't read — and never a blank one.",
+ hi:"शांत रहें। भागें नहीं, धक्का न दें। साफ़ पूछें: 'क्या मुझे हिरासत में लिया जा रहा है, या मैं जा सकता/सकती हूँ?' पूछने पर नाम-पता बताएँ — उसके आगे आप विनम्रता से चुप रह सकते हैं। अफ़सरों की नेम-प्लेट दिखनी चाहिए; शांति से नाम, पद और गाड़ी नंबर नोट करें। कोई काग़ज़ बिना पढ़े साइन न करें — ख़ाली काग़ज़ तो कभी नहीं।"}},
+{h:{en:"⚖️ If you are detained or arrested", hi:"⚖️ हिरासत या गिरफ़्तारी हो तो"},
+ b:{en:"• You must be told the grounds of arrest (Article 22, BNSS S.47).\n• You have the right to inform a relative or friend (BNSS S.48).\n• You have the right to a lawyer — and to FREE legal aid (call 15100, NALSA).\n• You must be produced before a magistrate within 24 hours (Article 22(2)).\n• You can ask for a medical examination, and for the arrest memo — a witness must sign it.\n• Say it once, politely, then keep repeating: 'I want my lawyer.'",
+ hi:"• गिरफ़्तारी का कारण बताना अनिवार्य है (अनुच्छेद 22, BNSS धारा 47)।\n• परिजन या मित्र को सूचित करने का अधिकार है (BNSS धारा 48)।\n• वकील का अधिकार है — और मुफ़्त क़ानूनी सहायता का भी (15100, NALSA)।\n• 24 घंटे के भीतर मजिस्ट्रेट के सामने पेश करना अनिवार्य है (अनुच्छेद 22(2))।\n• मेडिकल जाँच और गिरफ़्तारी मेमो माँग सकते हैं — मेमो पर गवाह के हस्ताक्षर ज़रूरी हैं।\n• एक बार विनम्रता से कहें, फिर दोहराते रहें: 'मुझे मेरा वकील चाहिए।'"}},
+{h:{en:"🚺 Extra protections for women", hi:"🚺 महिलाओं के विशेष अधिकार"},
+ b:{en:"• A woman cannot be arrested after sunset and before sunrise, except in exceptional circumstances with a magistrate's prior written permission (BNSS S.43(5)).\n• Only a woman officer may search or touch a woman.\n• A woman cannot be summoned to a police station for questioning — she may be questioned at her residence (BNSS S.179).\n• Helplines: 181 and 1091.",
+ hi:"• सूर्यास्त के बाद और सूर्योदय से पहले महिला की गिरफ़्तारी नहीं हो सकती — असाधारण स्थिति में मजिस्ट्रेट की पूर्व लिखित अनुमति ज़रूरी है (BNSS धारा 43(5))।\n• महिला की तलाशी केवल महिला अधिकारी ही ले सकती है।\n• पूछताछ के लिए महिला को थाने नहीं बुलाया जा सकता — पूछताछ उसके निवास पर हो सकती है (BNSS धारा 179)।\n• हेल्पलाइन: 181 और 1091।"}},
+{h:{en:"📱 Your phone & camera", hi:"📱 आपका फ़ोन और कैमरा"},
+ b:{en:"Filming police in a public place is not an offence. If your phone is to be seized, ask for a seizure memo — do not hand it over or unlock it under casual pressure. Keep a strong lock. Before leaving home: back up, and log out of anything you don't need to carry.",
+ hi:"सार्वजनिक जगह पर पुलिस की वीडियो बनाना अपराध नहीं है। फ़ोन ज़ब्त किया जाए तो ज़ब्ती मेमो माँगें — यूँ ही दबाव में फ़ोन न सौंपें, न अनलॉक करें। मज़बूत लॉक रखें। घर से निकलने से पहले बैकअप लें और ग़ैर-ज़रूरी ऐप्स से लॉग-आउट कर लें।"}},
+{h:{en:"🧒 If someone is under 18", hi:"🧒 अगर कोई 18 से कम उम्र का हो"},
+ b:{en:"Minors must be handled under the Juvenile Justice Act — not kept with adult detainees, and parents/guardians must be informed. If you see a minor detained, note the time, place and officer, and inform a lawyer or the legal-aid helpline 15100.",
+ hi:"नाबालिग़ों पर किशोर न्याय अधिनियम लागू होता है — उन्हें वयस्कों के साथ नहीं रखा जा सकता, और माता-पिता/अभिभावक को सूचना देना ज़रूरी है। कोई नाबालिग़ हिरासत में दिखे तो समय, जगह और अफ़सर नोट करें, और वकील या 15100 को बताएँ।"}},
+{h:{en:"🎒 Golden rules before you march", hi:"🎒 चलने से पहले के सुनहरे नियम"},
+ b:{en:"• Memorise two phone numbers; ink one helpline on your forearm.\n• Buddy system — no one walks alone; fix a meeting point in case you get separated.\n• Carry: a copy of your ID, water, essential medicines, some cash.\n• Leave your plan with someone at home.\n• If someone is detained, the group calmly notes names and legally follows where the vehicle goes — no one gets 'lost'.",
+ hi:"• दो फ़ोन नंबर याद रखें; एक हेल्पलाइन बाँह पर पेन से लिख लें।\n• बडी सिस्टम — कोई अकेला नहीं चलता; बिछड़ने की स्थिति के लिए मिलने की जगह पहले से तय करें।\n• साथ रखें: ID की कॉपी, पानी, ज़रूरी दवाएँ, थोड़ा नक़द।\n• अपना प्लान घर पर किसी को बताकर निकलें।\n• कोई हिरासत में जाए तो समूह शांति से नाम नोट करे और क़ानूनी रूप से गाड़ी की मंज़िल का पता रखे — कोई 'खोता' नहीं है।"}}
+];
+const TELS = [
+ ["112",{en:"All emergencies",hi:"सभी आपात स्थिति"}], ["100",{en:"Police",hi:"पुलिस"}],
+ ["181",{en:"Women's helpline",hi:"महिला हेल्पलाइन"}], ["1091",{en:"Women police",hi:"महिला पुलिस"}],
+ ["102",{en:"Ambulance",hi:"एम्बुलेंस"}], ["15100",{en:"Free legal aid",hi:"मुफ़्त क़ानूनी सहायता"}]
+];
+
+/* ---------------- march kit data ---------------- */
+const NEAR = [
+{h:{en:"🚻 Toilets", hi:"🚻 शौचालय"},
+ b:{en:"Sulabh complex on Jantar Mantar Road; Palika Bazar and metro stations (Janpath, Patel Chowk) have facilities. Go before you need to — queues grow with the crowd.",
+ hi:"जंतर मंतर रोड पर सुलभ शौचालय; पालिका बाज़ार और मेट्रो स्टेशनों (जनपथ, पटेल चौक) में सुविधाएँ हैं। ज़रूरत से पहले जाएँ — भीड़ के साथ क़तारें बढ़ती हैं।"}},
+{h:{en:"💧 Water", hi:"💧 पानी"},
+ b:{en:"Water tankers and langar are common at the protest site; metro stations have water. Carry at least 1 litre; refill whenever you can, not when you're thirsty.",
+ hi:"धरना-स्थल पर पानी के टैंकर और लंगर आम हैं; मेट्रो स्टेशनों पर पानी मिलता है। कम से कम 1 लीटर साथ रखें; प्यास लगने पर नहीं, मौक़ा मिलते ही भरें।"}},
+{h:{en:"🍛 Food", hi:"🍛 खाना"},
+ b:{en:"Bhandara/langar often runs at the site. Connaught Place and Shivaji Stadium area have eateries. Carry dry snacks — chana, peanuts, glucose biscuits.",
+ hi:"स्थल पर अक्सर भंडारा/लंगर चलता है। कनॉट प्लेस और शिवाजी स्टेडियम क्षेत्र में भोजनालय हैं। सूखा नाश्ता रखें — चना, मूँगफली, ग्लूकोज़ बिस्कुट।"}},
+{h:{en:"📶 Network zones", hi:"📶 नेटवर्क ज़ोन"},
+ b:{en:"Signal is often jammed or overloaded at the site; it's usually better toward Connaught Place. Note the last spot you had signal. Agree on offline meeting points — and remember SMS often gets through when data fails.",
+ hi:"स्थल पर सिग्नल अक्सर जाम या ओवरलोड रहता है; कनॉट प्लेस की ओर बेहतर मिलता है। जहाँ आख़िरी बार सिग्नल मिला वह जगह नोट करें। बिना नेटवर्क मिलने की जगहें तय रखें — और याद रखें, डेटा फ़ेल होने पर भी SMS अक्सर चला जाता है।"}},
+{h:{en:"🅿️ Parking", hi:"🅿️ पार्किंग"},
+ b:{en:"Palika Bazar underground parking and Baba Kharak Singh Marg. Roads toward Parliament close on protest days — the metro is wiser (Janpath is the closest station).",
+ hi:"पालिका बाज़ार भूमिगत पार्किंग और बाबा खड़क सिंह मार्ग। धरने के दिन संसद की ओर की सड़कें बंद रहती हैं — मेट्रो बेहतर है (जनपथ सबसे पास का स्टेशन)।"}},
+{h:{en:"🚇 Metro", hi:"🚇 मेट्रो"},
+ b:{en:"Janpath (closest), Patel Chowk, Rajiv Chowk. Stations can close on short notice — know the walking route to the next one before you need it.",
+ hi:"जनपथ (सबसे पास), पटेल चौक, राजीव चौक। स्टेशन अचानक बंद हो सकते हैं — अगले स्टेशन तक का पैदल रास्ता पहले से जान लें।"}}
+];
+const STRETCH = [
+{h:{en:"🦶 Feet — every 30 minutes", hi:"🦶 पैर — हर 30 मिनट में"},
+ b:{en:"Rise on your toes ×10. Rock back on your heels ×10. Circle each ankle 5 times each way. Keep shifting weight foot to foot while standing. Comfortable shoes, dry socks.",
+ hi:"पंजों पर उठें ×10। एड़ियों पर झुकें ×10। हर टख़ना 5-5 बार दोनों दिशा में घुमाएँ। खड़े-खड़े वज़न एक पैर से दूसरे पर बदलते रहें। जूते आरामदेह, मोज़े सूखे।"}},
+{h:{en:"🤷 Shoulders", hi:"🤷 कंधे"},
+ b:{en:"Roll shoulders backward ×10, forward ×10. Pull one arm across your chest, hold 15 seconds, switch. Shrug up to your ears, hold 5 seconds, release — ×5.",
+ hi:"कंधे पीछे घुमाएँ ×10, आगे ×10। एक बाँह छाती के आगे खींचकर 15 सेकंड रोकें, फिर दूसरी। कंधे कानों तक उठाकर 5 सेकंड रोकें, छोड़ें — ×5।"}},
+{h:{en:"🙆 Neck — slowly!", hi:"🙆 गर्दन — धीरे-धीरे!"},
+ b:{en:"Ear toward shoulder, hold 10 seconds each side. Chin to chest, hold 10 seconds. Slow half-circles ×5. Never jerk, never roll fully backward.",
+ hi:"कान कंधे की ओर, हर तरफ़ 10 सेकंड। ठुड्डी छाती की ओर, 10 सेकंड। धीमे आधे-गोले ×5। झटका कभी नहीं, पूरा पीछे की ओर गोला कभी नहीं।"}}
+];
+const CATS = [
+ ["🚻",{en:"Toilet",hi:"शौचालय"}], ["💧",{en:"Water",hi:"पानी"}], ["🍛",{en:"Food",hi:"खाना"}],
+ ["📶",{en:"Network",hi:"नेटवर्क"}], ["🅿️",{en:"Parking",hi:"पार्किंग"}],
+ ["🤝",{en:"Meeting point",hi:"मिलने की जगह"}], ["➕",{en:"Other",hi:"अन्य"}]
+];
+
+/* ---------------- rights & kit rendering ---------------- */
+function renderRights(){
+  const el = $("r-list"); if(!el) return; el.innerHTML = "";
+  RIGHTS.forEach(r=>{ const d = document.createElement("details"); d.className = "rt";
+    d.innerHTML = `<summary>${r.h[S.lang]}</summary><div class="bd">${r.b[S.lang]}</div>`;
+    el.appendChild(d); });
+  const tl = $("r-tels"); tl.innerHTML = "";
+  TELS.forEach(x=>{ const a = document.createElement("a"); a.className = "tel";
+    a.href = "tel:" + x[0]; a.textContent = "📞 " + x[0] + " · " + x[1][S.lang]; tl.appendChild(a); });
+}
+
+function renderKit(){
+  const el = $("k-body"); if(!el) return; const t = T(); el.innerHTML = "";
+  const dets = arr => arr.map(r=>`<details class="rt"><summary>${r.h[S.lang]}</summary><div class="bd">${r.b[S.lang]}</div></details>`).join("");
+  const opts = CATS.map((c,i)=>`<option value="${i}">${c[0]} ${c[1][S.lang]}</option>`).join("");
+  el.innerHTML =
+    dets(NEAR) +
+    `<div class="card"><div class="place">${t.mkTitle}</div>
+      <select id="mk-cat">${opts}</select>
+      <input type="text" id="mk-txt" placeholder="${t.mkPh}" maxlength="80">
+      <button class="smallbtn" onclick="addMark()">${t.mkAdd}</button>
+      <div id="mk-list"></div></div>` +
+    dets(STRETCH) +
+    `<div class="card"><div class="place">🛡 ${t.wTitle}</div>
+      <div class="story" style="font-size:14.5px;white-space:pre-line">${t.wTips}</div>
+      <div class="telrow">
+        <a class="tel" href="tel:181">📞 181</a>
+        <a class="tel" href="tel:1091">📞 1091</a>
+        <a class="tel" href="tel:112">📞 112</a>
+      </div>
+      <button class="smallbtn siren" id="sirenBtn" onclick="siren(this)">${sirIv? t.sirenOff : t.sirenOn}</button>
+      <button class="smallbtn sosb" onclick="sosSms()">${t.sosBtn}</button>
+      <div class="breathTxt" style="text-align:left;margin-top:8px">${t.sosHint}</div></div>`;
+  renderMarks();
+}
+
+function getMarks(){ try{ return JSON.parse(STORE.getItem("ek_marks")||"[]"); }catch(e){ return []; } }
+function renderMarks(){
+  const el = $("mk-list"); if(!el) return; const t = T(); el.innerHTML = "";
+  const arr = getMarks();
+  if(!arr.length){ el.innerHTML = `<div class="breathTxt" style="text-align:left;margin-top:8px">${t.mkEmpty}</div>`; return; }
+  arr.forEach((m,i)=>{ const d = document.createElement("div"); d.className = "markline";
+    const s = document.createElement("span"); s.textContent = CATS[m.c][0] + " " + m.t;
+    const b = document.createElement("button"); b.textContent = "✕"; b.onclick = ()=>delMark(i);
+    d.appendChild(s); d.appendChild(b); el.appendChild(d); });
+}
+function addMark(){
+  const txt = $("mk-txt").value.trim(); if(!txt) return;
+  const arr = getMarks(); arr.push({c: parseInt($("mk-cat").value), t: txt});
+  STORE.setItem("ek_marks", JSON.stringify(arr));
+  $("mk-txt").value = ""; renderMarks();
+}
+function delMark(i){
+  const arr = getMarks(); arr.splice(i,1);
+  STORE.setItem("ek_marks", JSON.stringify(arr)); renderMarks();
+}
+
+/* ---------------- siren, throb light & SOS ---------------- */
+let AC = null, sirIv = null, sirOsc = null;
+function siren(btn){
+  const t = T();
+  if(sirIv){ clearInterval(sirIv); sirIv = null;
+    try{ sirOsc.stop(); }catch(e){} sirOsc = null;
+    $("throb").classList.remove("on");
+    if(btn){ btn.textContent = t.sirenOn; btn.classList.remove("blare"); } return; }
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    AC.resume && AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    g.gain.value = 1; o.type = "square"; o.frequency.value = 880;
+    o.connect(g); g.connect(AC.destination); o.start();
+    let hi = false;
+    sirIv = setInterval(()=>{ hi = !hi; o.frequency.setValueAtTime(hi?1450:880, AC.currentTime); }, 250);
+    sirOsc = o;
+  }catch(e){ sirIv = setInterval(()=>{}, 250); }
+  $("throb").classList.add("on");
+  if(btn){ btn.textContent = t.sirenOff; btn.classList.add("blare"); }
+}
+function sosSms(){
+  const t = T();
+  const raw = STORE.getItem("ek_em") || "";
+  const m = raw.match(/[+]?[\d][\d\s-]{5,}/);
+  const num = m ? m[0].replace(/[\s-]/g,"") : "";
+  const go = body => { location.href = "sms:" + num + "?body=" + encodeURIComponent(body); };
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      p => go(t.sosBody + " https://maps.google.com/?q=" + p.coords.latitude.toFixed(5) + "," + p.coords.longitude.toFixed(5)),
+      () => go(t.sosBody), {timeout:5000, enableHighAccuracy:true});
+  } else go(t.sosBody);
+}
+
+/* ---------------- boot ---------------- */
+(function(){
+  /* JS is running — remove the no-JS preview warning */
+  try{ $("nojs").style.display = "none"; }catch(e){}
+  try{
+    if(STORE.getItem("ek_sun")) document.body.classList.add("sun");
+    if(STORE.getItem("ek_big")) document.body.classList.add("big");
+  }catch(e){}
+  try{ history.replaceState({scr:"home"}, ""); }catch(e){ HIST_OK = false; }
+  try{
+    $("f-name").value = STORE.getItem("ek_cname") || "";
+    $("f-why").value = STORE.getItem("ek_cwhy") || "";
+    $("f-em").value = STORE.getItem("ek_em") || "";
+    $("f-blood").value = STORE.getItem("ek_blood") || "";
+    $("f-help").value = STORE.getItem("ek_help") || "";
+  }catch(e){}
+  paint();
+})();
+</script>
+
+
+</body></html>
